@@ -3,7 +3,7 @@ title: "An answer is only as good as the lineage behind it"
 summary: "Before you wire a language model to your data, ask whether a number on your dashboard can be traced to the row that produced it. If it cannot, neither can your citations."
 date: "2026-07-30"
 topic: "Data foundations"
-author: "GJH Inc."
+author: "GJH CONSULTING SERVICES INC"
 claims: illustrative
 ---
 

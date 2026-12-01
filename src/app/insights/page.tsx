@@ -5,7 +5,7 @@ import { formatDate, getCollection } from "@/lib/content";
 export const metadata: Metadata = {
   title: "Insights",
   description:
-    "Notes from GJH Inc. engagements on AI systems, data architecture, evaluation, and the things that go wrong in between.",
+    "Notes from GJH CONSULTING SERVICES INC engagements on AI systems, data architecture, evaluation, and the things that go wrong in between.",
   alternates: { canonical: "/insights" },
 };
 

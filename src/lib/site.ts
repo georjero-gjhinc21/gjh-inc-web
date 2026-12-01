@@ -8,15 +8,15 @@
 import { sectorKeywords } from "./sectors";
 
 export const site = {
-  name: "GJH Inc.",
-  legalName: "GJH INC",
+  name: "GJH CONSULTING SERVICES INC",
+  legalName: "GJH CONSULTING SERVICES INC",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://gjh-inc.com",
   email: "consult@gjh-inc.com", // canonical everywhere
   linkedin: "https://www.linkedin.com/company/gjhinc",
   founded: "2009",
   tagline: "Consulting for organizations putting AI to work.",
   description:
-    "GJH Inc. helps teams find where AI genuinely helps, build the systems that deliver it, and keep the data underneath in good order. Consulting since 2009.",
+    "GJH CONSULTING SERVICES INC helps teams find where AI genuinely helps, build the systems that deliver it, and keep the data underneath in good order. Consulting since 2009.",
   address: {
     street: "28 Geary St, Suite 650 PMB 5481",
     city: "San Francisco",

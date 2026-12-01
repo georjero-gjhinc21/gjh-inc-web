@@ -19,7 +19,7 @@ export default function AboutPage() {
       <div className="frame band grid gap-14 lg:grid-cols-[1fr_20rem] lg:gap-20">
         <div className="prose-gjh">
           <p>
-            GJH Inc. has been doing technology consulting since {site.founded}, most of it in enterprise
+            GJH CONSULTING SERVICES INC has been doing technology consulting since {site.founded}, most of it in enterprise
             data — the unglamorous architecture underneath reporting, analytics, and now AI. That
             background is why we tend to ask about your data before we talk about models.
           </p>

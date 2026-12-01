@@ -5,7 +5,7 @@ import { partners } from "@/lib/partners";
 export const metadata: Metadata = {
   title: "Partners",
   description:
-    "GJH Inc. works with Anthropic, OpenAI, Databricks, Snowflake, AWS, Google, Zoom, Omnissa, and Microsoft, with distributor associations supporting delivery and procurement.",
+    "GJH CONSULTING SERVICES INC works with Anthropic, OpenAI, Databricks, Snowflake, AWS, Google, Zoom, Omnissa, and Microsoft, with distributor associations supporting delivery and procurement.",
   alternates: { canonical: "/partners" },
 };
 

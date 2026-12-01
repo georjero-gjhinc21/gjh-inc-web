@@ -15,7 +15,7 @@
 # additions in a PR body, but gate.yaml denylists it against unattended writes.
 
 - id: founded-2009
-  claim: "GJH Inc. has been consulting since 2009."
+  claim: "GJH CONSULTING SERVICES INC has been consulting since 2009."
   source: "gjh-inc.com, stated publicly since launch"
   status: published
   owner: george

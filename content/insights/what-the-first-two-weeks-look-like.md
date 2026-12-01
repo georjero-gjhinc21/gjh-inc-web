@@ -3,7 +3,7 @@ title: "What the first two weeks of an engagement actually look like"
 summary: "No deck, no workshop, no 'alignment'. Five days of shadowing, a data profile, and a written recommendation you can decline — that is the shape of it."
 date: "2026-08-05"
 topic: "Engagement"
-author: "GJH Inc."
+author: "GJH CONSULTING SERVICES INC"
 claims: illustrative
 ---
 

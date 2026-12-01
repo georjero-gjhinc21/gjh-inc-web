@@ -3,7 +3,7 @@ title: "What to ask an AI vendor before you sign"
 summary: "Five questions that separate a systems shop from a slidedeck. Ask them in the first meeting and most of the vendor scorecard fills itself in."
 date: "2026-07-15"
 topic: "Buying"
-author: "GJH Inc."
+author: "GJH CONSULTING SERVICES INC"
 ---
 
 Most organisations buy AI badly because they ask the wrong first question. They ask *which model*, and the honest answer is that the model is the least interesting part of an AI project. A retrieval system reads your data, joins it in ways nobody anticipated, and presents whatever it finds in fluent prose — the model is the last thing you should be deciding on.

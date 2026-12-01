@@ -1,6 +1,6 @@
 # gjh-inc.com
 
-The GJH Inc. website. Next.js 15 (App Router), TypeScript, Tailwind, statically
+The GJH CONSULTING SERVICES INC website. Next.js 15 (App Router), TypeScript, Tailwind, statically
 generated. Content lives in markdown; there is no database on the critical path.
 
 ```bash
@@ -34,7 +34,7 @@ title: "..."
 summary: "One sentence a stranger could repeat accurately."
 date: "2026-08-01"
 topic: "AI systems"
-author: "GJH Inc."
+author: "GJH CONSULTING SERVICES INC"
 ---
 ```
 

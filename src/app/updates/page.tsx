@@ -6,7 +6,7 @@ import { projectUpdates } from "@/lib/updates";
 export const metadata: Metadata = {
   title: "Project updates",
   description:
-    "Anonymized updates from current GJH Inc. delivery work, with project status, system boundaries, and review points stated without client details.",
+    "Anonymized updates from current GJH CONSULTING SERVICES INC delivery work, with project status, system boundaries, and review points stated without client details.",
   alternates: { canonical: "/updates" },
 };
 

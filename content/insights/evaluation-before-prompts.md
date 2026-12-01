@@ -3,7 +3,7 @@ title: "Write the evaluation set before you write the prompt"
 summary: "Forty graded cases, drawn from real inputs, cost about a day. Skipping them costs about six weeks."
 date: "2026-06-18"
 topic: "Evaluation"
-author: "GJH Inc."
+author: "GJH CONSULTING SERVICES INC"
 claims: illustrative
 ---
 

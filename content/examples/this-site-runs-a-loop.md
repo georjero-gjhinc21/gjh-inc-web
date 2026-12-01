@@ -3,7 +3,7 @@ title: "This site runs a loop"
 summary: "A content audit that grades itself, trends its own scores, and proposes its own improvements. Complete harness, runnable in one command, no elisions."
 date: "2026-08-15"
 topic: "Systems"
-author: "GJH Inc."
+author: "GJH CONSULTING SERVICES INC"
 evidence: content-loop-harness
 claims: illustrative
 ---

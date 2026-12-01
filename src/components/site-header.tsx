@@ -26,10 +26,12 @@ export function SiteHeader() {
           aria-label={site.name}
         >
           <img src="/gjh-icon.png" alt="" width={30} height={30} className="h-8 w-8" />
-          <span className="font-display text-xl tracking-tight">{site.name}</span>
+          <span className="whitespace-nowrap font-display text-[0.72rem] tracking-tight sm:text-lg xl:text-xl">
+            {site.name}
+          </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-7 xl:flex">
           {nav.map((item) => {
             const active = pathname === item.href || pathname.startsWith(item.href + "/");
             return (
@@ -52,7 +54,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="md:hidden rounded border border-rule-strong px-3 py-1.5 font-mono text-label uppercase"
+          className="xl:hidden rounded border border-rule-strong px-3 py-1.5 font-mono text-label uppercase"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
@@ -62,7 +64,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-rule bg-paper md:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="border-t border-rule bg-paper xl:hidden">
           <div className="frame flex flex-col py-3">
             {nav.map((item) => (
               <Link

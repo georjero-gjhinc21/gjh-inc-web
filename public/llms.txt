@@ -1,7 +1,7 @@
-# GJH Inc. — AI and data consulting
+# GJH CONSULTING SERVICES INC — AI and data consulting
 > A consulting firm helping organizations put AI and their data to practical use. Founded 2009. Anthropic partner.
 
-GJH Inc. helps teams figure out where AI genuinely helps, build the systems that deliver it, and keep the data underneath in good order.
+GJH CONSULTING SERVICES INC helps teams figure out where AI genuinely helps, build the systems that deliver it, and keep the data underneath in good order.
 
 Work:
 - Advisory — where AI is worth the effort in your organization, and where it isn't

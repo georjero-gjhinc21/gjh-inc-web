@@ -3,7 +3,7 @@ title: "Most failed AI pilots are data failures with better branding"
 summary: "Six pilots that stalled, and what was actually wrong in each. In five of them the model was fine."
 date: "2026-07-22"
 topic: "AI systems"
-author: "GJH Inc."
+author: "GJH CONSULTING SERVICES INC"
 claims: illustrative
 ---
 
