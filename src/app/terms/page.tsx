@@ -57,9 +57,7 @@ export default function TermsPage() {
 
           <h2>Contact</h2>
           <p>
-            Questions about these terms go to <a href={`mailto:${site.email}`}>{site.email}</a>,
-            or by post to {site.address.street}, {site.address.city}, {site.address.region}{" "}
-            {site.address.postal}, {site.address.country}.
+            Questions about these terms go to <a href={`mailto:${site.email}`}>{site.email}</a>.
           </p>
         </div>
       </div>

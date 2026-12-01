@@ -60,9 +60,7 @@ export default function PrivacyPage() {
 
           <h2>Contact</h2>
           <p>
-            Questions about this policy go to <a href={`mailto:${site.email}`}>{site.email}</a>,
-            or by post to {site.address.street}, {site.address.city}, {site.address.region}{" "}
-            {site.address.postal}, {site.address.country}.
+            Questions about this policy go to <a href={`mailto:${site.email}`}>{site.email}</a>.
           </p>
         </div>
       </div>

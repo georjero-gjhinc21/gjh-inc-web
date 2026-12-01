@@ -42,7 +42,7 @@ form promises a reply within two business days.
 ## Corrections already applied
 
 - `/terms` said `info@gjhconsulting.net`. Now `consult@gjh-inc.com`, sourced from
-  `src/lib/site.ts` so it cannot diverge again. One canonical address for the
+  `src/lib/site.ts` so it cannot diverge again. One canonical email address for the
   whole site — the form, the API, the Cloudflare function, and the footers all
   read the same value.
 - Founding year is 2009 throughout, matching the live site.

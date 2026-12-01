@@ -32,7 +32,7 @@ const MAX_INPUT_CHARS = 4000;  // Per message, server-enforced
 
 const knowledge = () =>
   [
-    `COMPANY: ${site.legalName} (${site.name}). Founded ${site.founded}. Contact: ${site.email}. Office: ${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postal}, ${site.address.country}.`,
+    `COMPANY: ${site.legalName} (${site.name}). Founded ${site.founded}. Contact: ${site.email}.`,
     `POSITIONING: ${site.description}`,
     "",
     "PRACTICES:",

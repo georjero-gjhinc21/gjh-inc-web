@@ -74,5 +74,5 @@ makes them cheaper than doing it by hand, not before.
   and Plausible covers what is actually needed.
 - **Tally embedded forms.** Third-party iframe, layout shift, and the data goes
   somewhere GJH does not control. Replaced with a native form.
-- **`info@gjhconsulting.net` on `/terms`.** Fixed. `src/lib/site.ts` is now the
-  only place an address is written down.
+- **`info@gjhconsulting.net` on `/terms`.** Fixed. The canonical contact email is
+  now sourced from `src/lib/site.ts`; no physical address is published.

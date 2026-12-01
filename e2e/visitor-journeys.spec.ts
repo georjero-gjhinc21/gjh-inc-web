@@ -246,7 +246,6 @@ test.describe("About Journey", () => {
     await expect(page.getByText("What we are not")).toBeVisible();
     await expect(page.getByText("Why we ask before we build")).toBeVisible();
     await expect(page.getByText("consult@gjh-inc.com")).toBeVisible();
-    await expect(page.getByText("San Francisco, CA")).toBeVisible();
   });
 });
 

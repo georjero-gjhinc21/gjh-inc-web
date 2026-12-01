@@ -6,7 +6,7 @@ that has not shipped.
 ## Wave 1 — Site (this repo, done)
 
 Eleven routes, statically generated, 106 kB first load. Design system, content
-pipeline, SEO, contact intake, legal pages with the correct address.
+pipeline, SEO, contact intake, and legal pages with canonical email contact details.
 
 **Blocked on GJH for launch:** the items in `content/TODO-CLIENT-INPUT.md`.
 One is a hard blocker — a decision on the positioning question below. The rest
