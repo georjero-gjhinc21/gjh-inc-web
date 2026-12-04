@@ -19,8 +19,14 @@ export function ContactForm() {
     setState("sending");
     setError("");
     const data = Object.fromEntries(new FormData(e.currentTarget));
+    const contactUrl = new URL("/api/contact", window.location.origin);
+    const pageParams = new URLSearchParams(window.location.search);
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+      const value = pageParams.get(key);
+      if (value) contactUrl.searchParams.set(key, value);
+    }
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch(contactUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
