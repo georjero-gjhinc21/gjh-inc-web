@@ -92,7 +92,11 @@ jobs:
           def check_contact():
               url = base + '/api/contact?deployment=' + os.environ['GITHUB_SHA']
               request = urllib.request.Request(
-                  url, data=b'{}', headers={'Content-Type': 'application/json'}
+                  url, data=b'{}', headers={
+                      'Content-Type': 'application/json',
+                      'Cache-Control': 'no-cache',
+                      'User-Agent': 'GJH-deployment-verification',
+                  }
               )
               try:
                   with urllib.request.urlopen(request, timeout=20):
