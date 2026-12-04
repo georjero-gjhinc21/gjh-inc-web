@@ -43,7 +43,7 @@ jobs:
           SITE_URL: https://gjh-inc.com
         run: |
           python3 - <<'PY'
-          import os, time, urllib.request, html
+          import os, time, urllib.request, urllib.error, html, json
           base = os.environ['SITE_URL'].rstrip('/')
           checks = {
               '/': [
@@ -73,7 +73,20 @@ jobs:
                   '/work/api-cost-control',
               ],
           }
+          def check_contact():
+              url = base + '/api/contact?deployment=' + os.environ['GITHUB_SHA']
+              request = urllib.request.Request(
+                  url, data=b'{}', headers={'Content-Type': 'application/json'}
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=20):
+                      raise ValueError('Empty contact submission was accepted')
+              except urllib.error.HTTPError as error:
+                  if error.code != 422 or not json.load(error).get('error'):
+                      raise ValueError('Production contact API did not return a validation error')
+
           pending = dict(checks)
+          contact_pending = True
           for attempt in range(12):
               for path, expected in list(pending.items()):
                   url = base + path + '?deployment=' + os.environ['GITHUB_SHA']
@@ -90,10 +103,19 @@ jobs:
                       print('Verified:', path)
                   except Exception as error:
                       print('Pending:', path, type(error).__name__)
-              if not pending:
+              if contact_pending:
+                  try:
+                      check_contact()
+                      contact_pending = False
+                      print('Verified: /api/contact validation')
+                  except Exception as error:
+                      print('Pending: /api/contact', type(error).__name__)
+              if not pending and not contact_pending:
                   break
               if attempt < 11:
                   time.sleep(15)
+          if contact_pending:
+              pending['/api/contact'] = []
           if pending:
               raise SystemExit('Production verification failed for: ' + ', '.join(pending))
           PY

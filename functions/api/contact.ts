@@ -1,19 +1,4 @@
-/**
- * Cloudflare Pages Function for /api/contact.
- *
- * The site is a static export (`output: "export"`), so the Next.js route
- * handler at src/app/api/contact/route.ts never runs on Cloudflare Pages —
- * API routes are omitted from the export. This function takes over the same
- * contract on the Pages runtime: validate, reject bots, then deliver to
- * consult@gjh-inc.com via Resend.
- *
- * Env vars (set in the Cloudflare Pages dashboard):
- *   RESEND_API_KEY   — required. Sending domain must be verified in Resend.
- *   CONTACT_TO_EMAIL — defaults to consult@gjh-inc.com.
- */
-
-const toEmail = (env: Env) => env.CONTACT_TO_EMAIL ?? "consult@gjh-inc.com";
-
+/** Contact intake shared by the Cloudflare Pages worker and Next.js. */
 type Env = {
   RESEND_API_KEY?: string;
   CONTACT_TO_EMAIL?: string;
@@ -24,72 +9,80 @@ type EventContext = {
   env: Env;
 };
 
-type Payload = {
-  name?: string;
-  email?: string;
-  organization?: string;
-  message?: string;
-  company_website?: string; // honeypot
-};
-
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
+function readText(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
 }
 
-export const onRequestPost = async ({ request, env }: EventContext) => {
-    let body: Payload;
-    try {
-      body = (await request.json()) as Payload;
-    } catch {
-      return json({ error: "Send valid JSON" }, 400);
-    }
+function campaignAttribution(request: Request) {
+  const query = new URL(request.url).searchParams;
+  return ["utm_source", "utm_medium", "utm_campaign", "utm_content"]
+    .flatMap((key) => {
+      const value = query.get(key)?.trim();
+      return value && /^[a-z0-9_.-]{1,100}$/i.test(value) ? [`${key}: ${value}`] : [];
+    })
+    .join("\n");
+}
 
-    // Honeypot: silently accept so bots do not learn anything.
-    if (body.company_website) return json({ ok: true }, 202);
+export async function onRequestPost({ request, env }: EventContext) {
+  let payload: unknown;
+  try {
+    payload = await request.json();
+  } catch {
+    return Response.json({ error: "Send valid JSON" }, { status: 400 });
+  }
 
-    const name = body.name?.trim() ?? "";
-    const email = body.email?.trim() ?? "";
-    const message = body.message?.trim() ?? "";
+  if (!payload || typeof payload !== "object" || Array.isArray(payload))
+    return Response.json({ error: "Send valid JSON" }, { status: 400 });
 
-    if (name.length < 2) return json({ error: "add your name" }, 422);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
-      return json({ error: "check the email address" }, 422);
-    if (message.length < 20)
-      return json({ error: "give us a sentence or two more" }, 422);
+  const fields = payload as Record<string, unknown>;
+  if (fields.company_website) return Response.json({ ok: true }, { status: 202 });
 
-    const to = toEmail(env);
-    const key = env.RESEND_API_KEY;
+  const name = readText(fields.name);
+  const email = readText(fields.email);
+  const organization = readText(fields.organization);
+  const message = readText(fields.message);
 
-    if (!key) {
-      console.warn("[contact] RESEND_API_KEY unset — cannot deliver", { name, email, to });
-      return json({ error: "delivery is not configured" }, 502);
-    }
+  if (name.length < 2 || name.length > 120 || /[\r\n]/.test(name))
+    return Response.json({ error: "check your name" }, { status: 422 });
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))
+    return Response.json({ error: "check the email address" }, { status: 422 });
+  if (organization.length > 160 || /[\r\n]/.test(organization))
+    return Response.json({ error: "check the organization name" }, { status: 422 });
+  if (message.length < 20 || message.length > 10000)
+    return Response.json({ error: "enter a message between 20 and 10,000 characters" }, { status: 422 });
 
-    try {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: "gjh-inc.com <no-reply@gjh-inc.com>",
-          to: [to],
-          reply_to: email,
-          subject: `Enquiry — ${name}${body.organization ? ` (${body.organization})` : ""}`,
-          text: `${name} <${email}>\nOrganization: ${body.organization || "—"}\n\n${message}`,
-        }),
-      });
+  const to = env.CONTACT_TO_EMAIL || "consult@gjh-inc.com";
+  const key = env.RESEND_API_KEY;
+  if (!key) {
+    console.error("[contact] RESEND_API_KEY is missing");
+    return Response.json({ error: "email delivery is unavailable" }, { status: 503 });
+  }
 
-      if (!res.ok) {
-        const detail = await res.text();
-        console.error("[contact] delivery failed", res.status, detail);
-        return json({ error: "delivery failed", detail, upstream: res.status }, 502);
-      }
+  const attribution = campaignAttribution(request);
+  const text = [
+    `${name} <${email}>\nOrganization: ${organization || "—"}`,
+    message,
+    attribution,
+  ].filter(Boolean).join("\n\n");
 
-      return json({ ok: true, delivered: true });
-    } catch (err) {
-      console.error("[contact] delivery threw", String(err));
-      return json({ error: "delivery threw", detail: String(err) }, 502);
-    }
-  };
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: "gjh-inc.com <consult@gjh-inc.com>",
+        to: [to],
+        reply_to: email,
+        subject: `Enquiry — ${name}${organization ? ` (${organization})` : ""}`,
+        text,
+      }),
+    });
+
+    if (res.ok) return Response.json({ ok: true, delivered: true });
+    console.error("[contact] Resend rejected delivery", res.status);
+  } catch {
+    console.error("[contact] Resend request failed");
+  }
+
+  return Response.json({ error: "email delivery is unavailable" }, { status: 502 });
+}
