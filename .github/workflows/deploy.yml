@@ -32,6 +32,22 @@ jobs:
         run: npm run pages:build
         env:
           NEXT_PUBLIC_SITE_URL: https://gjh-inc.com
+      - name: Ensure production contact delivery secret
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          NO_COLOR: "1"
+        run: |
+          secrets_list="$(./node_modules/.bin/wrangler pages secret list --project-name=gjh-inc-web --env=production)"
+          if grep -q '^  - RESEND_API_KEY:' <<< "$secrets_list"; then
+            echo "Cloudflare production already has the contact delivery secret."
+          elif [ -z "$RESEND_API_KEY" ]; then
+            echo "::error::Add RESEND_API_KEY to Cloudflare production or the repository secrets."
+            exit 1
+          else
+            printf '%s' "$RESEND_API_KEY" | ./node_modules/.bin/wrangler pages secret put RESEND_API_KEY --project-name=gjh-inc-web --env=production
+          fi
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
@@ -76,7 +92,11 @@ jobs:
           def check_contact():
               url = base + '/api/contact?deployment=' + os.environ['GITHUB_SHA']
               request = urllib.request.Request(
-                  url, data=b'{}', headers={'Content-Type': 'application/json'}
+                  url, data=b'{}', headers={
+                      'Content-Type': 'application/json',
+                      'Cache-Control': 'no-cache',
+                      'User-Agent': 'GJH-deployment-verification',
+                  }
               )
               try:
                   with urllib.request.urlopen(request, timeout=20):
