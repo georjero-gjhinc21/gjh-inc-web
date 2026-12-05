@@ -43,9 +43,9 @@ async function crmRequest(token: string, path: string, data?: unknown): Promise<
   return body.data;
 }
 
-async function findExactEmail(token: string, module: Module, email: string) {
+async function findExactEmail(token: string, crmModule: Module, email: string) {
   const query = new URLSearchParams({ email, fields: "Email,Secondary_Email" });
-  const rows = await crmRequest(token, `${module}/search?${query}`);
+  const rows = await crmRequest(token, `${crmModule}/search?${query}`);
   const matching = rows.filter((row) =>
     [row.Email, row.Secondary_Email].some((value) => value?.trim().toLowerCase() === email)
   );
@@ -84,7 +84,7 @@ export async function syncZohoIntake(env: ZohoEnv, intake: Intake) {
     throw new ZohoIntakeError("Zoho authorization did not return a US CRM token");
 
   const contact = await findExactEmail(token, "Contacts", email);
-  const module = contact ? "Contacts" : "Leads";
+  const crmModule = contact ? "Contacts" : "Leads";
   let id = contact ?? await findExactEmail(token, "Leads", email);
 
   if (!id) {
@@ -107,7 +107,7 @@ export async function syncZohoIntake(env: ZohoEnv, intake: Intake) {
     id = lead.details.id;
   }
 
-  const [note] = await crmRequest(token, `${module}/${encodeURIComponent(id)}/Notes`, {
+  const [note] = await crmRequest(token, `${crmModule}/${encodeURIComponent(id)}/Notes`, {
     data: [{
       Note_Title: `Website inquiry ${intake.reference}`,
       Note_Content: [
