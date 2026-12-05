@@ -1,5 +1,7 @@
 /** Contact intake shared by the Cloudflare Pages worker and Next.js. */
-type Env = {
+import { hasZohoCredentials, syncZohoIntake, ZohoIntakeError, type ZohoEnv } from "./zoho-intake.ts";
+
+type Env = ZohoEnv & {
   RESEND_API_KEY?: string;
   CONTACT_TO_EMAIL?: string;
 };
@@ -7,6 +9,7 @@ type Env = {
 type EventContext = {
   request: Request;
   env: Env;
+  defer?: (task: Promise<void>) => void;
 };
 
 function readText(value: unknown) {
@@ -23,7 +26,7 @@ function campaignAttribution(request: Request) {
     .join("\n");
 }
 
-export async function onRequestPost({ request, env }: EventContext) {
+export async function onRequestPost({ request, env, defer }: EventContext) {
   let payload: unknown;
   try {
     payload = await request.json();
@@ -58,13 +61,16 @@ export async function onRequestPost({ request, env }: EventContext) {
     return Response.json({ error: "email delivery is unavailable" }, { status: 503 });
   }
 
+  const reference = crypto.randomUUID();
   const attribution = campaignAttribution(request);
   const text = [
     `${name} <${email}>\nOrganization: ${organization || "—"}`,
     message,
+    `Inquiry reference: ${reference}`,
     attribution,
   ].filter(Boolean).join("\n\n");
 
+  let delivered = false;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -78,11 +84,24 @@ export async function onRequestPost({ request, env }: EventContext) {
       }),
     });
 
-    if (res.ok) return Response.json({ ok: true, delivered: true });
-    console.error("[contact] Resend rejected delivery", res.status);
+    delivered = res.ok;
+    if (!delivered) console.error("[contact] Resend rejected delivery", res.status);
   } catch {
     console.error("[contact] Resend request failed");
   }
 
-  return Response.json({ error: "email delivery is unavailable" }, { status: 502 });
+  if (!delivered)
+    return Response.json({ error: "email delivery is unavailable" }, { status: 502 });
+
+  if (hasZohoCredentials(env)) {
+    const sync = syncZohoIntake(env, { reference, name, email, organization, attribution })
+      .catch((error: unknown) => {
+        const reason = error instanceof ZohoIntakeError ? error.message : "Zoho request failed";
+        console.error("[contact] Zoho sync needs reconciliation", { reference, reason });
+      });
+    if (defer) defer(sync);
+    else await sync;
+  }
+
+  return Response.json({ ok: true, delivered: true });
 }
