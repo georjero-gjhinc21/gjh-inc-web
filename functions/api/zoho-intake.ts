@@ -69,11 +69,11 @@ export async function syncZohoIntake(env: ZohoEnv, intake: Intake) {
   const email = intake.email.toLowerCase();
   if (email.length > 100) throw new ZohoIntakeError("Email exceeds the CRM field limit");
 
-  const auth = await fetch("https://accounts.zoho.com/oauth/v2/token", {
+  const auth = await fetch("https://accounts.zoho.com/oauth/v2/token?grant_type=refresh_token", {
     method: "POST",
+    redirect: "manual",
     headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
     body: new URLSearchParams({
-      grant_type: "refresh_token",
       client_id: ZOHO_CLIENT_ID,
       client_secret: ZOHO_CLIENT_SECRET,
       refresh_token: ZOHO_REFRESH_TOKEN,
@@ -88,7 +88,8 @@ export async function syncZohoIntake(env: ZohoEnv, intake: Intake) {
   const token = result?.access_token;
   if (!auth.ok || !token || result?.api_domain !== "https://www.zohoapis.com") {
     const error = result?.error;
-    const code = error && oauthErrorCodes.has(error) ? ` (${error})` : "";
+    const code = error && oauthErrorCodes.has(error) ? ` (${error})` :
+      result === null ? " (non-JSON response)" : "";
     throw new ZohoIntakeError(`Zoho authorization returned ${auth.status}${code} without a US CRM token`);
   }
 
